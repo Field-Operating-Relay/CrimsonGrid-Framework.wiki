@@ -1,13 +1,14 @@
 # Creating Robot Modifications
 
-This guide explains how to create new modifications for robots.
+This guide explains how to create new modifications for robots in the Crimson Grid Framework.
 
 ## Overview
 
-A modification consists of three key components:
+A modification consists of four key components:
 1. **HediffDef** - The actual modification effect applied to the robot
 2. **ThingDef** - The physical item that can be crafted and installed
 3. **RecipeDef** - The surgery recipe that installs the modification
+4. **WorkGiverDef** - Allows colonists to perform the surgery on robots
 
 ## Step 1: Create the HediffDef
 
@@ -43,13 +44,6 @@ The HediffDef defines what the modification does when installed. Here's the basi
     </renderNodeProperties>
 </HediffDef>
 ```
-
-### Key Properties
-
-- **defName**: Unique identifier (prefix with your mod name)
-- **spawnThingOnRemoved**: Returns the item when surgically removed
-- **addedPartProps**: Defines how effective the part is
-- **abilities**: List of ability defNames granted by this modification
 
 ## Step 2: Add Visual Effects with RenderNodeProperties
 
@@ -253,6 +247,60 @@ The RecipeDef defines the installation surgery:
     </recipeUsers>
 </RecipeDef>
 ```
+## Step 5: Update WorkGiverDef
+
+**Important:** For colonists to be able to perform surgeries on your robots, you must add the robot's defName to the WorkGiverDef's `fixedBillGiverDefs` list.
+
+If you already have a WorkGiverDef for robot operations, simply add your new robot to the list:
+
+```xml
+<WorkGiverDef>
+    <defName>CGF_DoBillsRobotOperation</defName>
+    <label>operate on mechs</label>
+    <giverClass>WorkGiver_DoBill</giverClass>
+    <workType>Crafting</workType>
+    <priorityInType>70</priorityInType>
+    <verb>work on</verb>
+    <gerund>operating on</gerund>
+    <requiredCapacities>
+        <li>Manipulation</li>
+    </requiredCapacities>
+    <prioritizeSustains>true</prioritizeSustains>
+    <fixedBillGiverDefs>
+        <li>Robot_Test</li>
+        <li>Robot_Test_With_Turret_Light</li>
+        <li>Robot_Test_With_Turret_Medium</li>
+        <!-- Add your new robot here -->
+    </fixedBillGiverDefs>
+</WorkGiverDef>
+```
+
+If you don't have a WorkGiverDef yet, create one with all your robot types:
+
+```xml
+<?xml version="1.0" encoding="utf-8" ?>
+<Defs>
+    <WorkGiverDef>
+        <defName>CGF_DoBillsRobotOperation</defName>
+        <label>operate on mechs</label>
+        <giverClass>WorkGiver_DoBill</giverClass>
+        <workType>Crafting</workType>
+        <priorityInType>70</priorityInType>
+        <verb>work on</verb>
+        <gerund>operating on</gerund>
+        <requiredCapacities>
+            <li>Manipulation</li>
+        </requiredCapacities>
+        <prioritizeSustains>true</prioritizeSustains>
+        <fixedBillGiverDefs>
+            <li>Robot_Test</li>
+            <li>Robot_Test_With_Turret_Light</li>
+        </fixedBillGiverDefs>
+    </WorkGiverDef>
+</Defs>
+```
+
+**Note:** Every robot type that should be operable must be listed in `fixedBillGiverDefs`. If you forget this step, colonists won't be able to install modifications on that robot type.
 
 ## Complete Example
 
